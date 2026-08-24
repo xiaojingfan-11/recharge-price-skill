@@ -29,13 +29,18 @@ function isEnvStyleFile(path: string): boolean {
 function hasUnquotedCredentialAssignment(text: string): boolean {
   const assignments = text.matchAll(/^\s*(?:export\s+)?(?:[a-z][a-z0-9]*[_-])*(?:api[_-]?(?:key|secret)|client[_-]?secret|access[_-]?token|jwt[_-]?secret|secret|token|password)(?:[_-][a-z0-9]+)*\s*=\s*([^#\r\n]*)$/gim);
   for (const assignment of assignments) {
-    const value = assignment[1].trim();
-    if (value.length === 0 || value.startsWith('"') || value.startsWith("'")) continue;
+    const value = stripMatchingQuotes(assignment[1].trim());
+    if (value.length === 0) continue;
     if (/^(?:your|replace|change|example|placeholder)[-_a-z0-9]*$/i.test(value)) continue;
     if (/^(?:<[^>]+>|\$\{[^}]+\})$/.test(value)) continue;
     return true;
   }
   return false;
+}
+
+function stripMatchingQuotes(value: string): string {
+  const first = value.at(0);
+  return first && (first === '"' || first === "'") && value.at(-1) === first ? value.slice(1, -1).trim() : value;
 }
 
 function listTextFiles(root: string, directory = root): string[] {

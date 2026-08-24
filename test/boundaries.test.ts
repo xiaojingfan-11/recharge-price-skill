@@ -58,4 +58,23 @@ describe('public repository boundaries', () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  test('detects quoted prefixed secrets while accepting quoted placeholders', () => {
+    const root = mkdtempSync(join(tmpdir(), 'recharge-skill-quoted-env-'));
+    try {
+      writeFileSync(join(root, '.env.production'), [
+        'JUTUIKE_API_KEY="real-secret"',
+        "JWT_SECRET='real-secret'",
+      ].join('\n'));
+      writeFileSync(join(root, '.env.example'), [
+        'JUTUIKE_API_KEY="your-api-key"',
+        "JWT_SECRET='${JWT_SECRET}'",
+        'SUPPLIER_TOKEN="<placeholder>"',
+      ].join('\n'));
+
+      expect(scanRepositoryBoundaries(root)).toEqual(['.env.production: embedded credential assignment']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
