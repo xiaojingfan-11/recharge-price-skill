@@ -1,8 +1,26 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { scanRepositoryBoundaries } from '../scripts/check-boundaries.js';
 
 describe('public repository boundaries', () => {
-  test('contains no embedded SKU snapshot, secret assignment, commission logic, or private endpoint', () => {
+  test('contains no embedded SKU snapshot, secret assignment, share tracking behavior, or private endpoint', () => {
     expect(scanRepositoryBoundaries()).toEqual([]);
+  });
+
+  test('scans every text file while skipping ignored and binary files safely', () => {
+    const root = mkdtempSync(join(tmpdir(), 'recharge-skill-boundary-'));
+    try {
+      mkdirSync(join(root, 'docs'));
+      mkdirSync(join(root, 'node_modules'));
+      writeFileSync(join(root, 'docs', 'note.txt'), `${['api', 'Key'].join('')} = 'should-be-detected'`);
+      writeFileSync(join(root, 'docs', 'binary.dat'), Buffer.from([0, 1, 2, 3]));
+      writeFileSync(join(root, 'node_modules', 'ignored.txt'), `${['api', 'Key'].join('')} = 'ignored'`);
+
+      expect(scanRepositoryBoundaries(root)).toEqual(['docs/note.txt: embedded credential assignment']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -16,6 +16,8 @@ WPS 月卡多少钱
 找最便宜的 Keep 季卡
 ```
 
+命令行查询可用 `pnpm query -- --keyword QQ音乐 --duration 年卡`。明确同规格比价时加 `--compare`，例如：`pnpm query -- --brand QQ音乐 --tier 豪华绿钻 --duration 年卡 --compare`。
+
 不同等级、时长、终端范围或产品线不能直接当作同一商品比较；规格不足时，Skill 只会追问一个必要条件。
 
 ## Codex 安装

@@ -54,13 +54,13 @@
         "additionalProperties": false,
         "minProperties": 1,
         "properties": {
-          "keyword": { "type": "string", "maxLength": 120 },
+          "keyword": { "type": "string", "minLength": 1, "maxLength": 120 },
           "brand": { "type": "string", "maxLength": 80 },
           "productLine": { "type": "string", "maxLength": 80 },
           "tier": { "type": "string", "maxLength": 80 },
           "duration": { "type": "string", "enum": ["3小时", "天卡", "周卡", "月卡", "季卡", "半年卡", "年卡", "三年卡", "unknown"] },
           "deviceScope": { "type": "string", "enum": ["mobile", "tv", "all-platform", "unknown"] },
-          "budgetMinor": { "type": "integer", "minimum": 0 },
+          "budgetMinor": { "type": "integer", "minimum": 0, "maximum": 10000000 },
           "limit": { "type": "integer", "minimum": 1, "maximum": 20 }
         }
       },

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { RechargeApiClient, RechargeApiError } from '../src/client.js';
+import { RechargeApiClient, RechargeApiError, type RechargeCompareQuery, type RechargeQuery } from '../src/client.js';
 
 const renderedText = '同规格比价结果：\n\n推荐：QQ音乐豪华绿钻年卡｜当前价128.48元';
 
@@ -74,5 +74,31 @@ describe('RechargeApiClient', () => {
     const client = new RechargeApiClient({ baseUrl: 'https://charge-api.example.com', fetchImpl });
 
     await expect(client.search({ keyword: 'QQ音乐' })).rejects.toMatchObject({ code: 'MALFORMED_RESPONSE' } satisfies Partial<RechargeApiError>);
+  });
+
+  test('rejects an oversized response before JSON parsing', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(`{"renderedText":"${'x'.repeat(131_073)}"}`));
+    const client = new RechargeApiClient({ baseUrl: 'https://charge-api.example.com', fetchImpl });
+
+    await expect(client.search({ keyword: 'QQ音乐' })).rejects.toMatchObject({ code: 'RESPONSE_TOO_LARGE' });
+  });
+
+  test('rejects renderedText beyond the documented output bound', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(response({ renderedText: 'x'.repeat(12_001) }));
+    const client = new RechargeApiClient({ baseUrl: 'https://charge-api.example.com', fetchImpl });
+
+    await expect(client.search({ keyword: 'QQ音乐' })).rejects.toMatchObject({ code: 'MALFORMED_RESPONSE' });
+  });
+
+  test('rejects unknown fields and invalid backend enum values before requesting', async () => {
+    const fetchImpl = vi.fn();
+    const client = new RechargeApiClient({ baseUrl: 'https://charge-api.example.com', fetchImpl });
+
+    await expect(client.search({ keyword: 'QQ音乐', unexpected: 'x' } as unknown as RechargeQuery)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(client.search({ keyword: 'QQ音乐', duration: '两周' as RechargeQuery['duration'] })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(client.search({ keyword: 'QQ音乐', deviceScope: 'desktop' as RechargeQuery['deviceScope'] })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(client.search({ keyword: 'QQ音乐', budgetMinor: 10_000_001 })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(client.compare({ brand: 'QQ音乐', keyword: 'QQ音乐' } as unknown as RechargeCompareQuery)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
