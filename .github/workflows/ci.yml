@@ -27,4 +27,6 @@ jobs:
       - run: pnpm build
       - run: pnpm audit --prod --audit-level high
       - run: pnpm check:boundaries
-      - run: python -c "from pathlib import Path; text = Path('SKILL.md').read_text(encoding='utf-8'); assert text.startswith('---\\n') and '\\nname: recharge-price-comparison\\n' in text and '\\ndescription:' in text; print('SKILL.md structure passed.')"
+      - name: Validate SKILL front matter
+        run: |
+          python -c "from pathlib import Path; text = Path('SKILL.md').read_text(encoding='utf-8'); assert text.startswith('---\\n') and '\\nname: recharge-price-comparison\\n' in text and '\\ndescription:' in text; print('SKILL.md structure passed.')"
