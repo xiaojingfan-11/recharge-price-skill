@@ -4,6 +4,15 @@
 
 公开、只读的 Agent Skill。面向视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员六类数字权益，实时查询当前价格，并仅在规格一致时比价。
 
+| 品类 | API 值 |
+| --- | --- |
+| 视频会员 | `video` |
+| 音乐会员 | `music-audio` |
+| 办公创作 | `office-creator` |
+| 健身会员 | `fitness` |
+| 游戏加速器 | `gaming-accelerator` |
+| 平台会员 | `platform-membership` |
+
 每一次查询都会请求独立后端；商品、价格、库存与购买地址不写入仓库，也不由模型凭记忆生成。Skill 只原样输出服务端 `renderedText`。
 
 ## 使用
@@ -89,7 +98,7 @@ pnpm lint
 pnpm build
 pnpm audit
 pnpm check:boundaries
-python C:/Users/Administrator/.codex/skills/.system/skill-creator/scripts/quick_validate.py .
+python -X utf8 C:/Users/Administrator/.codex/skills/.system/skill-creator/scripts/quick_validate.py .
 ```
 
 ## 许可证

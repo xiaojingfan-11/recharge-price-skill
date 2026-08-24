@@ -9,6 +9,15 @@ description: Use when a user says 充值比价 or asks to compare current prices
 
 支持品类：视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员。用户只说品类时，按对应 `category` 搜索；用户给出品牌、等级、时长或终端范围时再逐步收窄。
 
+| 用户品类 | `category` |
+| --- | --- |
+| 视频会员 | `video` |
+| 音乐会员 | `music-audio` |
+| 办公创作 | `office-creator` |
+| 健身会员 | `fitness` |
+| 游戏加速器 | `gaming-accelerator` |
+| 平台会员 | `platform-membership` |
+
 ## 实时查询
 
 每次用户查询都要新发起 HTTPS 请求。不得缓存、复用上一条结果、预取商品、从记忆补价格或构造购买链接。
