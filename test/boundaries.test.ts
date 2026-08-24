@@ -23,4 +23,17 @@ describe('public repository boundaries', () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  test('detects unquoted env secrets but accepts obvious placeholders', () => {
+    const root = mkdtempSync(join(tmpdir(), 'recharge-skill-env-'));
+    try {
+      const key = ['API', '_KEY'].join('');
+      writeFileSync(join(root, '.env'), `${key}=real-secret-value`);
+      writeFileSync(join(root, '.env.example'), `${key}=your-api-key`);
+
+      expect(scanRepositoryBoundaries(root)).toEqual(['.env: embedded credential assignment']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

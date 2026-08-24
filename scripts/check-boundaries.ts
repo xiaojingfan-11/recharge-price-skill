@@ -17,8 +17,25 @@ export function scanRepositoryBoundaries(root = defaultRoot): string[] {
     const path = relative(root, absolute).replaceAll('\\', '/');
     const text = readFileSync(absolute, 'utf8');
     for (const [pattern, reason] of forbidden) if (pattern.test(text)) violations.push(`${path}: ${reason}`);
+    if (isEnvStyleFile(path) && hasUnquotedCredentialAssignment(text)) violations.push(`${path}: embedded credential assignment`);
   }
   return violations;
+}
+
+function isEnvStyleFile(path: string): boolean {
+  return path.split('/').at(-1)?.startsWith('.env') ?? false;
+}
+
+function hasUnquotedCredentialAssignment(text: string): boolean {
+  const assignments = text.matchAll(/^\s*(?:export\s+)?(?:api[_-]?key|client[_-]?secret|access[_-]?token)\s*=\s*([^#\r\n]*)$/gim);
+  for (const assignment of assignments) {
+    const value = assignment[1].trim();
+    if (value.length === 0 || value.startsWith('"') || value.startsWith("'")) continue;
+    if (/^(?:your|replace|change|example|placeholder)[-_a-z0-9]*$/i.test(value)) continue;
+    if (/^(?:<[^>]+>|\$\{[^}]+\})$/.test(value)) continue;
+    return true;
+  }
+  return false;
 }
 
 function listTextFiles(root: string, directory = root): string[] {

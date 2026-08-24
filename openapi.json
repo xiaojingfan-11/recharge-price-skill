@@ -3,7 +3,7 @@
   "info": {
     "title": "充值比价小助手 API",
     "version": "0.1.0",
-    "description": "公开只读充值比价接口。每次用户查询都应实时调用，并原样输出 renderedText。"
+    "description": "公开只读充值比价接口。每次查询必须实时调用；仅原样输出 renderedText。"
   },
   "servers": [{ "url": "https://charge-api.richisme.xyz" }],
   "paths": {
@@ -11,7 +11,33 @@
       "get": {
         "operationId": "healthz",
         "summary": "读取服务状态",
-        "responses": { "200": { "description": "服务正常" } }
+        "responses": {
+          "200": { "description": "服务正常", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HealthResponse" } } } },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/CatalogUnavailable" }
+        }
+      }
+    },
+    "/v1/recharge/catalog": {
+      "get": {
+        "operationId": "listRechargeCatalog",
+        "summary": "实时读取公开充值商品目录",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "$ref": "#/components/schemas/Category" } },
+          { "name": "brand", "in": "query", "schema": { "type": "string", "minLength": 1, "maxLength": 80 } },
+          { "name": "duration", "in": "query", "schema": { "$ref": "#/components/schemas/Duration" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } },
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "minLength": 1, "maxLength": 200 } }
+        ],
+        "responses": {
+          "200": { "description": "实时目录", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CatalogResponse" } } } },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "503": { "$ref": "#/components/responses/CatalogUnavailable" }
+        }
       }
     },
     "/v1/recharge/search": {
@@ -23,45 +49,82 @@
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SearchRequest" } } }
         },
         "responses": {
-          "200": { "description": "实时搜索结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RenderedResponse" } } } },
-          "400": { "description": "请求无效" },
-          "429": { "description": "请求过多" },
-          "503": { "description": "暂时不可用" }
+          "200": { "description": "实时搜索结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SearchResponse" } } } },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "503": { "$ref": "#/components/responses/CatalogUnavailable" }
         }
       }
     },
     "/v1/recharge/compare": {
       "post": {
         "operationId": "compareEquivalentRechargePrices",
-        "summary": "比较同规格充值商品",
+        "summary": "实时比较相同规格的充值商品",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompareRequest" } } }
         },
         "responses": {
-          "200": { "description": "同规格比价或补充规格提示", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RenderedResponse" } } } },
-          "400": { "description": "请求无效" },
-          "429": { "description": "请求过多" },
-          "503": { "description": "暂时不可用" }
+          "200": { "description": "同规格比价结果或规格补充提示", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompareResponse" } } } },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "503": { "$ref": "#/components/responses/CatalogUnavailable" }
         }
       }
     }
   },
   "components": {
     "schemas": {
+      "Category": { "type": "string", "enum": ["video", "music-audio", "office-creator", "fitness", "gaming-accelerator", "platform-membership", "other-digital"] },
+      "Duration": { "type": "string", "enum": ["3小时", "天卡", "周卡", "月卡", "季卡", "半年卡", "年卡", "三年卡", "unknown"] },
+      "DeviceScope": { "type": "string", "enum": ["mobile", "tv", "all-platform", "unknown"] },
+      "Availability": { "type": "string", "enum": ["available", "unavailable", "unknown"] },
+      "PublicSku": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "brand", "productLine", "tier", "duration", "deviceScope", "category", "title", "description", "currency", "referencePriceMinor", "salePriceMinor", "savingMinor", "discountRate", "purchaseUrl", "validUntil", "observedAt", "availability", "restrictions", "affiliateDisclosure"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "productLine": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "tier": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "duration": { "$ref": "#/components/schemas/Duration" },
+          "deviceScope": { "$ref": "#/components/schemas/DeviceScope" },
+          "category": { "$ref": "#/components/schemas/Category" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+          "currency": { "const": "CNY" },
+          "referencePriceMinor": { "type": "integer", "minimum": 0 },
+          "salePriceMinor": { "type": "integer", "minimum": 0 },
+          "savingMinor": { "type": "integer", "minimum": 0 },
+          "discountRate": { "type": "number", "minimum": 0, "maximum": 10 },
+          "purchaseUrl": { "type": ["string", "null"], "minLength": 1, "maxLength": 2048 },
+          "validUntil": { "type": ["string", "null"], "maxLength": 64 },
+          "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "availability": { "$ref": "#/components/schemas/Availability" },
+          "restrictions": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 160 } },
+          "affiliateDisclosure": { "type": "string", "minLength": 1, "maxLength": 160 }
+        }
+      },
       "SearchRequest": {
         "type": "object",
         "additionalProperties": false,
         "minProperties": 1,
         "properties": {
           "keyword": { "type": "string", "minLength": 1, "maxLength": 120 },
-          "brand": { "type": "string", "maxLength": 80 },
-          "productLine": { "type": "string", "maxLength": 80 },
-          "tier": { "type": "string", "maxLength": 80 },
-          "duration": { "type": "string", "enum": ["3小时", "天卡", "周卡", "月卡", "季卡", "半年卡", "年卡", "三年卡", "unknown"] },
-          "deviceScope": { "type": "string", "enum": ["mobile", "tv", "all-platform", "unknown"] },
+          "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "tier": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "productLine": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "duration": { "$ref": "#/components/schemas/Duration" },
+          "deviceScope": { "$ref": "#/components/schemas/DeviceScope" },
           "budgetMinor": { "type": "integer", "minimum": 0, "maximum": 10000000 },
-          "limit": { "type": "integer", "minimum": 1, "maximum": 20 }
+          "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 10 }
         }
       },
       "CompareRequest": {
@@ -70,20 +133,34 @@
         "required": ["brand"],
         "properties": {
           "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
-          "productLine": { "type": "string", "maxLength": 80 },
-          "tier": { "type": "string", "maxLength": 80 },
-          "duration": { "type": "string", "enum": ["3小时", "天卡", "周卡", "月卡", "季卡", "半年卡", "年卡", "三年卡", "unknown"] },
-          "deviceScope": { "type": "string", "enum": ["mobile", "tv", "all-platform", "unknown"] }
+          "productLine": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "tier": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "duration": { "$ref": "#/components/schemas/Duration" },
+          "deviceScope": { "$ref": "#/components/schemas/DeviceScope" }
         }
       },
-      "RenderedResponse": {
-        "type": "object",
-        "required": ["renderedText", "observedAt"],
-        "properties": {
-          "renderedText": { "type": "string", "minLength": 1 },
-          "observedAt": { "type": "string" }
-        }
-      }
+      "HealthResponse": { "type": "object", "additionalProperties": false, "required": ["status", "observedAt"], "properties": { "status": { "const": "ok" }, "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 } } },
+      "CatalogResponse": { "type": "object", "additionalProperties": false, "required": ["items", "nextCursor", "observedAt"], "properties": { "items": { "type": "array", "maxItems": 50, "items": { "$ref": "#/components/schemas/PublicSku" } }, "nextCursor": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 }, "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 } } },
+      "SearchResponse": { "type": "object", "additionalProperties": false, "required": ["items", "observedAt", "renderedText"], "properties": { "items": { "type": "array", "maxItems": 20, "items": { "$ref": "#/components/schemas/PublicSku" } }, "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 }, "renderedText": { "type": "string", "minLength": 1, "maxLength": 12000 } } },
+      "ExactRequirement": { "type": "object", "additionalProperties": false, "required": ["brand", "productLine", "tier", "duration", "deviceScope"], "properties": { "brand": { "type": "string", "maxLength": 80 }, "productLine": { "type": "string", "maxLength": 80 }, "tier": { "type": "string", "maxLength": 80 }, "duration": { "$ref": "#/components/schemas/Duration" }, "deviceScope": { "$ref": "#/components/schemas/DeviceScope" } } },
+      "CompareResponse": {
+        "oneOf": [
+          { "type": "object", "additionalProperties": false, "required": ["status", "requirement", "recommendation", "alternatives", "observedAt", "renderedText"], "properties": { "status": { "const": "matched" }, "requirement": { "$ref": "#/components/schemas/ExactRequirement" }, "recommendation": { "$ref": "#/components/schemas/PublicSku" }, "alternatives": { "type": "array", "maxItems": 4, "items": { "$ref": "#/components/schemas/PublicSku" } }, "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 }, "renderedText": { "type": "string", "minLength": 1, "maxLength": 12000 } } },
+          { "type": "object", "additionalProperties": false, "required": ["status", "missingDiscriminator", "message", "observedAt", "renderedText"], "properties": { "status": { "const": "needs_clarification" }, "missingDiscriminator": { "type": "string", "enum": ["brand", "productLine", "tier", "duration", "deviceScope"] }, "message": { "type": "string", "minLength": 1, "maxLength": 100 }, "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 }, "renderedText": { "type": "string", "minLength": 1, "maxLength": 12000 } } },
+          { "type": "object", "additionalProperties": false, "required": ["status", "message", "observedAt", "renderedText"], "properties": { "status": { "const": "needs_confirmation" }, "message": { "type": "string", "minLength": 1, "maxLength": 100 }, "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 }, "renderedText": { "type": "string", "minLength": 1, "maxLength": 12000 } } },
+          { "type": "object", "additionalProperties": false, "required": ["status", "observedAt", "renderedText"], "properties": { "status": { "const": "no_match" }, "observedAt": { "type": "string", "minLength": 1, "maxLength": 64 }, "renderedText": { "type": "string", "minLength": 1, "maxLength": 12000 } } }
+        ],
+        "discriminator": { "propertyName": "status" }
+      },
+      "ErrorResponse": { "type": "object", "additionalProperties": false, "required": ["code", "message"], "properties": { "code": { "type": "string", "enum": ["VALIDATION_ERROR", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "RATE_LIMITED", "CATALOG_UNAVAILABLE", "NOT_FOUND", "INTERNAL_ERROR"] }, "message": { "type": "string", "minLength": 1, "maxLength": 100 } } }
+    },
+    "responses": {
+      "InvalidRequest": { "description": "请求无效", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+      "PayloadTooLarge": { "description": "请求体过大", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+      "UnsupportedMediaType": { "description": "不支持的媒体类型", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+      "RateLimited": { "description": "请求过多", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+      "CatalogUnavailable": { "description": "目录暂不可用", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+      "InternalError": { "description": "内部错误", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
     }
   }
 }
