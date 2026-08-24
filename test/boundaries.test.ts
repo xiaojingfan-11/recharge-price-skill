@@ -36,4 +36,26 @@ describe('public repository boundaries', () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  test('detects prefixed and suffixed credential names while accepting placeholders', () => {
+    const root = mkdtempSync(join(tmpdir(), 'recharge-skill-prefixed-env-'));
+    try {
+      writeFileSync(join(root, '.env.local'), [
+        'JUTUIKE_API_KEY=real-secret',
+        'RECHARGE_API_SECRET=real-secret',
+        'JWT_SECRET=real-secret',
+        'SUPPLIER_TOKEN=real-secret',
+        'ADMIN_PASSWORD=real-secret',
+      ].join('\n'));
+      writeFileSync(join(root, '.env.example'), [
+        'JUTUIKE_API_KEY=your-api-key',
+        'RECHARGE_API_SECRET=<placeholder>',
+        'JWT_SECRET=${JWT_SECRET}',
+      ].join('\n'));
+
+      expect(scanRepositoryBoundaries(root)).toEqual(['.env.local: embedded credential assignment']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

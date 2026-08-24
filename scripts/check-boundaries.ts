@@ -27,7 +27,7 @@ function isEnvStyleFile(path: string): boolean {
 }
 
 function hasUnquotedCredentialAssignment(text: string): boolean {
-  const assignments = text.matchAll(/^\s*(?:export\s+)?(?:api[_-]?key|client[_-]?secret|access[_-]?token)\s*=\s*([^#\r\n]*)$/gim);
+  const assignments = text.matchAll(/^\s*(?:export\s+)?(?:[a-z][a-z0-9]*[_-])*(?:api[_-]?(?:key|secret)|client[_-]?secret|access[_-]?token|jwt[_-]?secret|secret|token|password)(?:[_-][a-z0-9]+)*\s*=\s*([^#\r\n]*)$/gim);
   for (const assignment of assignments) {
     const value = assignment[1].trim();
     if (value.length === 0 || value.startsWith('"') || value.startsWith("'")) continue;
