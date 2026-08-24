@@ -2,7 +2,24 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-const openapi = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'openapi.json'), 'utf8')) as Record<string, any>;
+type Schema = {
+  minProperties?: number;
+  properties?: Record<string, Schema>;
+  minimum?: number;
+  maximum?: number;
+  minLength?: number;
+  maxLength?: number;
+  required?: string[];
+  oneOf?: Schema[];
+  const?: string;
+};
+
+type OpenApi = {
+  paths: Record<string, Record<string, { responses: Record<string, unknown> }> >;
+  components: { schemas: Record<string, Schema> };
+};
+
+const openapi = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'openapi.json'), 'utf8')) as OpenApi;
 
 describe('public OpenAPI contract', () => {
   test('covers every backend public route and common error responses', () => {
@@ -15,21 +32,22 @@ describe('public OpenAPI contract', () => {
 
   test('matches backend search limits and returns full public SKU facts', () => {
     const search = openapi.components.schemas.SearchRequest;
+    const properties = search.properties ?? {};
     expect(search.minProperties).toBe(1);
-    expect(search.properties.keyword).toMatchObject({ minLength: 1, maxLength: 120 });
-    expect(search.properties.brand).toMatchObject({ minLength: 1, maxLength: 80 });
-    expect(search.properties.tier).toMatchObject({ minLength: 1, maxLength: 80 });
-    expect(search.properties.productLine).toMatchObject({ minLength: 1, maxLength: 80 });
-    expect(search.properties.budgetMinor).toMatchObject({ minimum: 0, maximum: 10_000_000 });
+    expect(properties.keyword).toMatchObject({ minLength: 1, maxLength: 120 });
+    expect(properties.brand).toMatchObject({ minLength: 1, maxLength: 80 });
+    expect(properties.tier).toMatchObject({ minLength: 1, maxLength: 80 });
+    expect(properties.productLine).toMatchObject({ minLength: 1, maxLength: 80 });
+    expect(properties.budgetMinor).toMatchObject({ minimum: 0, maximum: 10_000_000 });
     expect(openapi.components.schemas.SearchResponse.required).toEqual(['items', 'observedAt', 'renderedText']);
     expect(openapi.components.schemas.PublicSku.required).toEqual(expect.arrayContaining(['id', 'title', 'description', 'purchaseUrl', 'availability']));
   });
 
   test('models every compare status as a discriminated response variant', () => {
-    const variants = openapi.components.schemas.CompareResponse.oneOf;
-    const statuses = variants.map((variant: any) => variant.properties.status.const).sort();
+    const variants = openapi.components.schemas.CompareResponse.oneOf ?? [];
+    const statuses = variants.map((variant) => variant.properties?.status?.const).sort();
     expect(statuses).toEqual(['matched', 'needs_clarification', 'needs_confirmation', 'no_match']);
-    expect(variants.find((variant: any) => variant.properties.status.const === 'matched').required).toEqual(expect.arrayContaining(['recommendation', 'alternatives', 'renderedText']));
-    expect(variants.find((variant: any) => variant.properties.status.const === 'needs_clarification').required).toEqual(expect.arrayContaining(['missingDiscriminator', 'message', 'renderedText']));
+    expect(variants.find((variant) => variant.properties?.status?.const === 'matched')?.required).toEqual(expect.arrayContaining(['recommendation', 'alternatives', 'renderedText']));
+    expect(variants.find((variant) => variant.properties?.status?.const === 'needs_clarification')?.required).toEqual(expect.arrayContaining(['missingDiscriminator', 'message', 'renderedText']));
   });
 });
