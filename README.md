@@ -79,6 +79,9 @@ https://github.com/xiaojingfan-11/recharge-price-skill
 pnpm install --frozen-lockfile
 pnpm test
 pnpm typecheck
+pnpm lint
+pnpm build
+pnpm audit
 pnpm check:boundaries
 python C:/Users/Administrator/.codex/skills/.system/skill-creator/scripts/quick_validate.py .
 ```
