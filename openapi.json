@@ -82,13 +82,13 @@
   "components": {
     "schemas": {
       "Category": { "type": "string", "enum": ["video", "music-audio", "office-creator", "fitness", "gaming-accelerator", "platform-membership", "other-digital"] },
-      "Duration": { "type": "string", "enum": ["3小时", "天卡", "周卡", "月卡", "季卡", "半年卡", "年卡", "三年卡", "unknown"] },
+      "Duration": { "type": "string", "enum": ["3小时", "可暂停110小时", "天卡", "周卡", "月卡", "季卡", "半年卡", "年卡", "三年卡", "unknown"] },
       "DeviceScope": { "type": "string", "enum": ["mobile", "tv", "all-platform", "unknown"] },
       "Availability": { "type": "string", "enum": ["available", "unavailable", "unknown"] },
       "PublicSku": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "brand", "productLine", "tier", "duration", "deviceScope", "category", "title", "description", "currency", "referencePriceMinor", "salePriceMinor", "savingMinor", "discountRate", "purchaseUrl", "validUntil", "observedAt", "availability", "restrictions", "affiliateDisclosure"],
+        "required": ["id", "brand", "productLine", "tier", "duration", "deviceScope", "category", "categoryMetadata", "title", "description", "currency", "referencePriceMinor", "salePriceMinor", "savingMinor", "discountRate", "purchaseUrl", "validUntil", "observedAt", "availability", "restrictions", "affiliateDisclosure"],
         "properties": {
           "id": { "type": "string", "minLength": 1, "maxLength": 200 },
           "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
@@ -97,6 +97,7 @@
           "duration": { "$ref": "#/components/schemas/Duration" },
           "deviceScope": { "$ref": "#/components/schemas/DeviceScope" },
           "category": { "$ref": "#/components/schemas/Category" },
+          "categoryMetadata": { "type": "object", "additionalProperties": false, "required": ["id", "label", "description"], "properties": { "id": { "$ref": "#/components/schemas/Category" }, "label": { "type": "string", "minLength": 1, "maxLength": 80 }, "description": { "type": "string", "minLength": 1, "maxLength": 240 } } },
           "title": { "type": "string", "minLength": 1, "maxLength": 160 },
           "description": { "type": "string", "minLength": 1, "maxLength": 600 },
           "currency": { "const": "CNY" },
@@ -118,6 +119,7 @@
         "minProperties": 1,
         "properties": {
           "keyword": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "category": { "$ref": "#/components/schemas/Category" },
           "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
           "tier": { "type": "string", "minLength": 1, "maxLength": 80 },
           "productLine": { "type": "string", "minLength": 1, "maxLength": 80 },

@@ -1,9 +1,10 @@
 export type RechargeQuery = {
+  category?: 'video' | 'music-audio' | 'office-creator' | 'fitness' | 'gaming-accelerator' | 'platform-membership' | 'other-digital';
   keyword?: string;
   brand?: string;
   tier?: string;
   productLine?: string;
-  duration?: '3小时' | '天卡' | '周卡' | '月卡' | '季卡' | '半年卡' | '年卡' | '三年卡' | 'unknown';
+  duration?: '3小时' | '可暂停110小时' | '天卡' | '周卡' | '月卡' | '季卡' | '半年卡' | '年卡' | '三年卡' | 'unknown';
   deviceScope?: 'mobile' | 'tv' | 'all-platform' | 'unknown';
   budgetMinor?: number;
   limit?: number;
@@ -27,9 +28,10 @@ export class RechargeApiError extends Error {
 const DEFAULT_TIMEOUT_MS = 12_000;
 const MAX_RESPONSE_BYTES = 128 * 1024;
 const MAX_RENDERED_TEXT_LENGTH = 12_000;
-const durations = new Set<NonNullable<RechargeQuery['duration']>>(['3小时', '天卡', '周卡', '月卡', '季卡', '半年卡', '年卡', '三年卡', 'unknown']);
+const categories = new Set<NonNullable<RechargeQuery['category']>>(['video', 'music-audio', 'office-creator', 'fitness', 'gaming-accelerator', 'platform-membership', 'other-digital']);
+const durations = new Set<NonNullable<RechargeQuery['duration']>>(['3小时', '可暂停110小时', '天卡', '周卡', '月卡', '季卡', '半年卡', '年卡', '三年卡', 'unknown']);
 const deviceScopes = new Set<NonNullable<RechargeQuery['deviceScope']>>(['mobile', 'tv', 'all-platform', 'unknown']);
-const searchKeys = new Set(['keyword', 'brand', 'tier', 'productLine', 'duration', 'deviceScope', 'budgetMinor', 'limit']);
+const searchKeys = new Set(['keyword', 'category', 'brand', 'tier', 'productLine', 'duration', 'deviceScope', 'budgetMinor', 'limit']);
 const compareKeys = new Set(['brand', 'tier', 'productLine', 'duration', 'deviceScope']);
 
 export class RechargeApiClient {
@@ -102,6 +104,7 @@ function validateAndNormalizeQuery(query: RechargeQuery, allowedKeys: Set<string
   }
   if (Object.keys(body).length === 0) throw new RechargeApiError('INVALID_INPUT', '请提供品牌、会员等级、时长或关键词。');
   if (requireBrand && !body.brand) throw new RechargeApiError('INVALID_INPUT', '请提供比价品牌。');
+  if (body.category !== undefined && !categories.has(body.category)) throw new RechargeApiError('INVALID_INPUT', '品类条件无效。');
   if (body.duration !== undefined && !durations.has(body.duration)) throw new RechargeApiError('INVALID_INPUT', '时长条件无效。');
   if (body.deviceScope !== undefined && !deviceScopes.has(body.deviceScope)) throw new RechargeApiError('INVALID_INPUT', '终端范围无效。');
   if (body.budgetMinor !== undefined && (!Number.isSafeInteger(body.budgetMinor) || body.budgetMinor < 0 || body.budgetMinor > 10_000_000)) throw new RechargeApiError('INVALID_INPUT', '预算金额无效。');

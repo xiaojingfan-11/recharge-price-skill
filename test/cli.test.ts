@@ -19,4 +19,12 @@ describe('runCli', () => {
     expect(compare).toHaveBeenCalledWith({ brand: 'QQ音乐', tier: '豪华绿钻', duration: '年卡' });
     expect(stdout).toHaveBeenCalledWith('服务端原文');
   });
+
+  test('passes a category query to the live search endpoint', async () => {
+    const search = vi.fn().mockResolvedValue('服务端原文');
+    const code = await runCli(['--category', 'fitness', '--limit', '5'], { client: { search, compare: vi.fn() }, stdout: vi.fn(), stderr: vi.fn() });
+
+    expect(code).toBe(0);
+    expect(search).toHaveBeenCalledWith({ category: 'fitness', limit: 5 });
+  });
 });

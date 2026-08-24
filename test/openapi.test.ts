@@ -38,6 +38,7 @@ describe('public OpenAPI contract', () => {
     expect(properties.brand).toMatchObject({ minLength: 1, maxLength: 80 });
     expect(properties.tier).toMatchObject({ minLength: 1, maxLength: 80 });
     expect(properties.productLine).toMatchObject({ minLength: 1, maxLength: 80 });
+    expect(properties.category).toEqual({ $ref: '#/components/schemas/Category' });
     expect(properties.budgetMinor).toMatchObject({ minimum: 0, maximum: 10_000_000 });
     expect(openapi.components.schemas.SearchResponse.required).toEqual(['items', 'observedAt', 'renderedText']);
     expect(openapi.components.schemas.PublicSku.required).toEqual(expect.arrayContaining(['id', 'title', 'description', 'purchaseUrl', 'availability']));

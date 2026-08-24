@@ -1,11 +1,13 @@
 ---
 name: recharge-price-comparison
-description: Use when a user says 充值比价 or asks where a membership, digital subscription, accelerator, or recharge product is cheaper, including brand, tier, month, quarter, year, device, or budget queries.
+description: Use when a user says 充值比价 or asks to compare current prices by recharge category, including video, music, office/creator, fitness, gaming accelerator, platform membership, brand, tier, duration, device, or budget.
 ---
 
 # 充值比价小助手
 
-目标：在充值前查询当前可比的正规购买入口。只报告服务端实时返回的事实，不承诺全网最低价。
+目标：充值之前等一等。按品类查询当前可比的购买入口，只报告服务端实时返回的事实，不承诺全网最低价。
+
+支持品类：视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员。用户只说品类时，按对应 `category` 搜索；用户给出品牌、等级、时长或终端范围时再逐步收窄。
 
 ## 实时查询
 
@@ -15,10 +17,10 @@ description: Use when a user says 充值比价 or asks where a membership, digit
 
 | 用户需求 | 调用 |
 | --- | --- |
-| `充值比价`、`QQ音乐年卡哪里便宜`、`WPS月卡多少钱`、预算或关键词查询 | `POST /v1/recharge/search` |
+| `充值比价`、视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员、预算或关键词查询 | `POST /v1/recharge/search` |
 | 已明确同一品牌、会员类型、等级、时长和终端范围的比价 | `POST /v1/recharge/compare` |
 
-请求使用 `Content-Type: application/json`。只传已知字段：`keyword`、`brand`、`productLine`、`tier`、`duration`、`deviceScope`、`budgetMinor`、`limit`。
+请求使用 `Content-Type: application/json`。只传已知字段：`keyword`、`category`、`brand`、`productLine`、`tier`、`duration`、`deviceScope`、`budgetMinor`、`limit`。
 
 收到成功响应后，**只输出响应中的 `renderedText` 原文**。不改写、重排、删减、翻译、补充解释或追加链接。
 

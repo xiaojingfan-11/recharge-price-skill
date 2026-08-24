@@ -1,8 +1,8 @@
 # 充值比价小助手
 
-> 充值之前等一等，用充值比价小助手，寻找当前更划算的正规渠道。
+> 充值之前等一等，用充值比价小助手，按品类寻找当前更划算的购买入口。
 
-公开、只读的 Agent Skill。适用于 QQ音乐、视频会员、办公工具、健身会员、游戏加速器、平台会员等数字权益的实时查询与同规格比价。
+公开、只读的 Agent Skill。面向视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员六类数字权益，实时查询当前价格，并仅在规格一致时比价。
 
 每一次查询都会请求独立后端；商品、价格、库存与购买地址不写入仓库，也不由模型凭记忆生成。Skill 只原样输出服务端 `renderedText`。
 
@@ -10,13 +10,19 @@
 
 ```text
 充值比价
+视频会员
+音乐会员
+办公创作
+健身会员
+游戏加速器
+平台会员
 QQ音乐年卡哪里便宜
 腾讯视频 SVIP 年卡比价
 WPS 月卡多少钱
 找最便宜的 Keep 季卡
 ```
 
-命令行查询可用 `pnpm query -- --keyword QQ音乐 --duration 年卡`。明确同规格比价时加 `--compare`，例如：`pnpm query -- --brand QQ音乐 --tier 豪华绿钻 --duration 年卡 --compare`。
+命令行可按品类查询，例如 `pnpm query -- --category music-audio --limit 5`；也可用 `pnpm query -- --keyword QQ音乐 --duration 年卡`。明确同规格比价时加 `--compare`，例如：`pnpm query -- --brand QQ音乐 --tier 豪华绿钻 --duration 年卡 --compare`。
 
 不同等级、时长、终端范围或产品线不能直接当作同一商品比较；规格不足时，Skill 只会追问一个必要条件。
 
@@ -46,7 +52,7 @@ https://raw.githubusercontent.com/xiaojingfan-11/recharge-price-skill/main/opena
 请安装并启用“充值比价小助手”：
 https://github.com/xiaojingfan-11/recharge-price-skill
 
-读取仓库根目录 SKILL.md。用户说“充值比价”或询问会员/数字权益价格时，每次都必须实时调用配置的公开 API，并只输出响应中的 renderedText。禁止缓存、复用上一条结果、凭记忆补价格或自行构造购买链接。
+读取仓库根目录 SKILL.md。用户说“充值比价”或询问视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员价格时，每次都必须实时调用配置的公开 API，并只输出响应中的 renderedText。禁止缓存、复用上一条结果、凭记忆补价格或自行构造购买链接。
 ```
 
 ## 豆包手动创建技能
@@ -59,7 +65,7 @@ https://github.com/xiaojingfan-11/recharge-price-skill
 4. 在技能指令中粘贴：
 
 ```text
-用户发送“充值比价”，或询问 QQ音乐、腾讯视频、WPS、Keep、加速器等会员/数字权益价格时，必须实时调用充值比价 API。每次都新发起请求，禁止缓存、复用或凭记忆回答。
+用户发送“充值比价”，或询问视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员，以及具体品牌、等级、时长或价格时，必须实时调用充值比价 API。每次都新发起请求，禁止缓存、复用或凭记忆回答。
 
 模糊需求调用 searchRechargePrices；品牌、会员类型、等级、时长、终端范围均明确时调用 compareEquivalentRechargePrices。成功后只输出响应中的 renderedText，禁止改写、删减、重排、补充价格或自行拼接链接。接口异常或缺少 renderedText 时，仅回复“充值比价查询暂时不可用，请稍后重试。”
 ```

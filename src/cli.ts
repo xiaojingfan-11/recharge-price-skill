@@ -35,7 +35,7 @@ function parseArgs(args: string[]): { query: RechargeQuery; compare: boolean } {
     const value = args[index + 1];
     if (value === undefined || value.startsWith('--')) throw new RechargeApiError('INVALID_INPUT', `缺少 ${flag} 的值。`);
     const key = flag.slice(2);
-    if (!['keyword', 'brand', 'tier', 'productLine', 'duration', 'deviceScope', 'budgetMinor', 'limit'].includes(key)) throw new RechargeApiError('INVALID_INPUT', `不支持的查询字段：${key}`);
+    if (!['keyword', 'category', 'brand', 'tier', 'productLine', 'duration', 'deviceScope', 'budgetMinor', 'limit'].includes(key)) throw new RechargeApiError('INVALID_INPUT', `不支持的查询字段：${key}`);
     query[key] = ['budgetMinor', 'limit'].includes(key) ? Number(value) : value;
     index += 1;
   }
