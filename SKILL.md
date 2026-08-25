@@ -26,10 +26,13 @@ description: Use when a user says 充值比价 or asks to compare current prices
 
 | 用户需求 | 调用 |
 | --- | --- |
-| `充值比价`、视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员、预算或关键词查询 | `POST /v1/recharge/search` |
+| 只说 `充值比价` | `POST /v1/recharge/discover`，请求体 `{}` |
+| 视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员、品牌、规格、预算或关键词查询 | `POST /v1/recharge/search` |
 | 已明确同一品牌、会员类型、等级、时长和终端范围的比价 | `POST /v1/recharge/compare` |
 
 请求使用 `Content-Type: application/json`。只传已知字段：`keyword`、`category`、`brand`、`productLine`、`tier`、`duration`、`deviceScope`、`budgetMinor`、`limit`。
+
+发现接口每次从 3 至 5 个不同品类各返回一个当前可购买、品类内折扣更低的商品，并附“深度比价 + 品牌/品类/规格”引导。用户按该格式继续询问时，改用搜索或同规格比价接口。
 
 收到成功响应后，**只输出响应中的 `renderedText` 原文**。不改写、重排、删减、翻译、补充解释或追加链接。
 

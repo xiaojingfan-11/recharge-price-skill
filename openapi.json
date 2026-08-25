@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "充值比价小助手 API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "公开只读充值比价接口。每次查询必须实时调用；仅原样输出 renderedText。"
   },
   "servers": [{ "url": "https://charge-api.richisme.xyz" }],
@@ -50,6 +50,25 @@
         },
         "responses": {
           "200": { "description": "实时搜索结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SearchResponse" } } } },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "503": { "$ref": "#/components/responses/CatalogUnavailable" }
+        }
+      }
+    },
+    "/v1/recharge/discover": {
+      "post": {
+        "operationId": "discoverRechargePrices",
+        "summary": "随机发现 3 至 5 个不同充值品类的当前优惠",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DiscoverRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "实时随机发现结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SearchResponse" } } } },
           "400": { "$ref": "#/components/responses/InvalidRequest" },
           "413": { "$ref": "#/components/responses/PayloadTooLarge" },
           "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
@@ -128,6 +147,11 @@
           "budgetMinor": { "type": "integer", "minimum": 0, "maximum": 10000000 },
           "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 10 }
         }
+      },
+      "DiscoverRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "maxProperties": 0
       },
       "CompareRequest": {
         "type": "object",

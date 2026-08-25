@@ -23,8 +23,8 @@ const openapi = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'open
 
 describe('public OpenAPI contract', () => {
   test('covers every backend public route and common error responses', () => {
-    expect(Object.keys(openapi.paths).sort()).toEqual(['/healthz', '/v1/recharge/catalog', '/v1/recharge/compare', '/v1/recharge/search']);
-    for (const route of ['/v1/recharge/catalog', '/v1/recharge/compare', '/v1/recharge/search']) {
+    expect(Object.keys(openapi.paths).sort()).toEqual(['/healthz', '/v1/recharge/catalog', '/v1/recharge/compare', '/v1/recharge/discover', '/v1/recharge/search']);
+    for (const route of ['/v1/recharge/catalog', '/v1/recharge/compare', '/v1/recharge/discover', '/v1/recharge/search']) {
       const operation = openapi.paths[route][route.endsWith('catalog') ? 'get' : 'post'];
       expect(Object.keys(operation.responses)).toEqual(expect.arrayContaining(['400', '413', '415', '429', '500', '503']));
     }

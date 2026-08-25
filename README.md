@@ -19,6 +19,7 @@
 
 ```text
 充值比价
+深度比价 QQ音乐 豪华绿钻 月卡
 视频会员
 音乐会员
 办公创作
@@ -61,7 +62,7 @@ https://raw.githubusercontent.com/xiaojingfan-11/recharge-price-skill/main/opena
 请安装并启用“充值比价小助手”：
 https://github.com/xiaojingfan-11/recharge-price-skill
 
-读取仓库根目录 SKILL.md。用户说“充值比价”或询问视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员价格时，每次都必须实时调用配置的公开 API，并只输出响应中的 renderedText。禁止缓存、复用上一条结果、凭记忆补价格或自行构造购买链接。
+读取仓库根目录 SKILL.md。用户只说“充值比价”时调用 discoverRechargePrices，实时随机展示 3 至 5 个不同品类、每类 1 个商品；用户询问具体品类、品牌或规格时调用搜索或同规格比价。每次都必须实时调用公开 API，并只输出响应中的 renderedText。禁止缓存、复用上一条结果、凭记忆补价格或自行构造购买链接。
 ```
 
 ## 豆包手动创建技能
@@ -74,9 +75,11 @@ https://github.com/xiaojingfan-11/recharge-price-skill
 4. 在技能指令中粘贴：
 
 ```text
-用户发送“充值比价”，或询问视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员，以及具体品牌、等级、时长或价格时，必须实时调用充值比价 API。每次都新发起请求，禁止缓存、复用或凭记忆回答。
+用户只发送“充值比价”时，调用 discoverRechargePrices，请求体为 {}。它会实时随机返回 3 至 5 个不同品类、每个品类 1 个当前商品，并在末尾引导用户发送“深度比价 + 品牌/品类/规格”。
 
-模糊需求调用 searchRechargePrices；品牌、会员类型、等级、时长、终端范围均明确时调用 compareEquivalentRechargePrices。成功后只输出响应中的 renderedText，禁止改写、删减、重排、补充价格或自行拼接链接。接口异常或缺少 renderedText 时，仅回复“充值比价查询暂时不可用，请稍后重试。”
+用户询问视频会员、音乐会员、办公创作、健身会员、游戏加速器、平台会员，或具体品牌、等级、时长、预算和价格时，必须实时调用充值比价 API。每次都新发起请求，禁止缓存、复用或凭记忆回答。
+
+具体但不完整的需求调用 searchRechargePrices；品牌、会员类型、等级、时长、终端范围均明确时调用 compareEquivalentRechargePrices。成功后只输出响应中的 renderedText，禁止改写、删减、重排、补充价格或自行拼接链接。接口异常或缺少 renderedText 时，仅回复“充值比价查询暂时不可用，请稍后重试。”
 ```
 
 5. 测试“充值比价”和“QQ音乐年卡哪里便宜”。
