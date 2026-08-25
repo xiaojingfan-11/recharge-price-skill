@@ -35,6 +35,7 @@ const searchKeys = new Set(['keyword', 'category', 'brand', 'tier', 'productLine
 const compareKeys = new Set(['brand', 'tier', 'productLine', 'duration', 'deviceScope']);
 
 export class RechargeApiClient {
+  private readonly discoverEndpoint: URL;
   private readonly searchEndpoint: URL;
   private readonly compareEndpoint: URL;
   private readonly fetchImpl: typeof fetch;
@@ -42,10 +43,15 @@ export class RechargeApiClient {
 
   constructor(options: RechargeApiClientOptions) {
     const origin = createBaseOrigin(options.baseUrl);
+    this.discoverEndpoint = new URL('/v1/recharge/discover', origin);
     this.searchEndpoint = new URL('/v1/recharge/search', origin);
     this.compareEndpoint = new URL('/v1/recharge/compare', origin);
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  }
+
+  async discover(): Promise<string> {
+    return this.postForRenderedText(this.discoverEndpoint, {});
   }
 
   async search(query: RechargeQuery): Promise<string> {
@@ -58,7 +64,7 @@ export class RechargeApiClient {
     return this.postForRenderedText(this.compareEndpoint, body);
   }
 
-  private async postForRenderedText(endpoint: URL, body: RechargeQuery): Promise<string> {
+  private async postForRenderedText(endpoint: URL, body: RechargeQuery | Record<string, never>): Promise<string> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {

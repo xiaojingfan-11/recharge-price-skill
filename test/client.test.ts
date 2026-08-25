@@ -8,6 +8,19 @@ function response(body: unknown, status = 200): Response {
 }
 
 describe('RechargeApiClient', () => {
+  test('discovers fresh category samples for every generic recharge trigger', async () => {
+    const fetchImpl = vi.fn().mockImplementation(() => Promise.resolve(response({ renderedText })));
+    const client = new RechargeApiClient({ baseUrl: 'https://charge-api.example.com/', fetchImpl });
+
+    await client.discover();
+    await client.discover();
+
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl).toHaveBeenCalledWith('https://charge-api.example.com/v1/recharge/discover', expect.objectContaining({
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
+    }));
+  });
+
   test('posts validated search body to the public backend endpoint', async () => {
     const fetchImpl = vi.fn().mockImplementation(() => Promise.resolve(response({ renderedText })));
     const client = new RechargeApiClient({ baseUrl: 'https://charge-api.example.com/', fetchImpl });
